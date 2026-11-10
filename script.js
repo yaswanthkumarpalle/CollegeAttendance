@@ -1,99 +1,134 @@
-/* Simple attendance JS: load sample, toggle, save to localStorage, export CSV, clear */
-const SAMPLE = [
-  { roll: '101', name: 'Alice' },
-  { roll: '102', name: 'Bob' },
-  { roll: '103', name: 'Charlie' },
-  { roll: '104', name: 'Deepa' },
-  { roll: '105', name: 'Ethan' }
-];
-
-function getTableBody() {
-  return document.querySelector("#attendanceTable tbody");
+/* Modern Dashboard Styling */
+:root {
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --bg-color: #f8fafc;
+  --card-bg: #ffffff;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --border-color: #e2e8f0;
+  --radius: 12px;
 }
 
-function renderRows(students = SAMPLE, saved = null){
-  const tbody = getTableBody();
-  tbody.innerHTML = "";
-  const fromStorage = saved || JSON.parse(localStorage.getItem('attendance')) || {};
-  students.forEach((s, i) => {
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td>${s.roll}</td>
-      <td>${s.name}</td>
-      <td style="text-align:center">
-        <label style="display:inline-flex;align-items:center;gap:8px">
-          <input data-roll="${s.roll}" class="att-checkbox" type="checkbox" ${fromStorage[s.roll] ? 'checked' : ''}>
-        </label>
-      </td>
-    `;
-    tbody.appendChild(tr);
-  });
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  margin: 0;
+  padding: 2rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
 }
 
-function loadSample() {
-  renderRows(SAMPLE);
+/* Container Card (Wrap your table and buttons in a div with class="card") */
+.card {
+  background: var(--card-bg);
+  width: 100%;
+  max-width: 600px;
+  border-radius: var(--radius);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+  border: 1px solid var(--border-color);
+  overflow: hidden;
 }
 
-function saveAttendance() {
-  const boxes = document.querySelectorAll('.att-checkbox');
-  const data = {};
-  boxes.forEach(b => data[b.dataset.roll] = b.checked);
-  localStorage.setItem('attendance', JSON.stringify(data));
-  alert("Attendance saved locally!");
+/* Table Design */
+#attendanceTable {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
 }
 
-function loadSaved() {
-  const saved = JSON.parse(localStorage.getItem('attendance') || '{}');
-  // map saved into boolean for renderRows
-  renderRows(SAMPLE, saved);
+#attendanceTable th {
+  background-color: #f1f5f9;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-color);
 }
 
-function clearAttendance() {
-  if(confirm("Clear saved attendance?")) {
-    localStorage.removeItem('attendance');
-    loadSample();
-  }
+#attendanceTable td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 0.9rem;
 }
 
-function exportCSV() {
-  const rows = [['Roll No','Name','Present']];
-  document.querySelectorAll('#attendanceTable tbody tr').forEach(tr => {
-    const cols = tr.querySelectorAll('td');
-    const roll = cols[0].textContent.trim();
-    const name = cols[1].textContent.trim();
-    const presentCheckbox = tr.querySelector('.att-checkbox');
-    const present = presentCheckbox && presentCheckbox.checked ? 'Present' : 'Absent';
-    rows.push([roll, name, present]);
-  });
-  const csv = rows.map(r => r.map(c => `"${c.replace(/"/g,'""')}"`).join(',')).join('\n');
-  const blob = new Blob([csv], { type: 'text/csv' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'attendance.csv';
-  a.click();
-  URL.revokeObjectURL(url);
+#attendanceTable tbody tr:hover {
+  background-color: #f8fafc;
 }
 
-/* attach handlers if DOM present */
-document.addEventListener('DOMContentLoaded', () => {
-  const tb = document.querySelector('#attendanceTable tbody');
-  if(tb){
-    // initial render: try saved else sample
-    const saved = JSON.parse(localStorage.getItem('attendance') || 'null');
-    if(saved) renderRows(SAMPLE, saved);
-    else loadSample();
-  }
+#attendanceTable tbody tr:last-child td {
+  border-bottom: none;
+}
 
-  const loadBtn = document.getElementById('loadSample');
-  if(loadBtn) loadBtn.addEventListener('click', loadSample);
+/* Checkboxes */
+.att-checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
 
-  const saveBtn = document.getElementById('saveBtn');
-  if(saveBtn) saveBtn.addEventListener('click', saveAttendance);
+/* Action Buttons */
+button {
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+}
 
-  const clearBtn = document.getElementById('clearBtn');
-  if(clearBtn) clearBtn.addEventListener('click', clearAttendance);
+#saveBtn {
+  background-color: var(--primary);
+  color: white;
+  box-shadow: 0 2px 4px rgba(79, 70, 229, 0.2);
+}
 
-  const exportBtn = document.getElementById('exportBtn');
-  if(exportBtn) exportBtn.addEventListener('click', exportCSV);
-});
+#saveBtn:hover {
+  background-color: var(--primary-hover);
+}
+
+#exportBtn {
+  background-color: white;
+  color: var(--text-main);
+  border-color: var(--border-color);
+}
+
+#exportBtn:hover {
+  background-color: #f1f5f9;
+}
+
+#loadSample {
+  background-color: #e0e7ff;
+  color: var(--primary);
+}
+
+#loadSample:hover {
+  background-color: #c7d2fe;
+}
+
+#clearBtn {
+  background-color: transparent;
+  color: #ef4444;
+  border: none;
+}
+
+#clearBtn:hover {
+  background-color: #fee2e2;
+}
+
+/* Button Container Layout Helpers */
+.actions-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  background-color: #f8fafc;
+  border-top: 1px solid var(--border-color);
+}
