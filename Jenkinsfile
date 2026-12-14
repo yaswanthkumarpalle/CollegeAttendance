@@ -2,16 +2,20 @@ pipeline {
     agent any
 
     stages {
-        stage('Test') {
+        stage('Build and test') {
             steps {
-                sh 'mvn test'
+                checkout scm
+                bat 'mvn -B clean verify'
             }
         }
     }
 
     post {
-        always {
-            junit testResults: '**/target/surefire-reports/*.xml', allowEmptyResults: false
+        success {
+            echo 'BUILD SUCCESSFUL!'
+        }
+        failure {
+            echo 'BUILD FAILED!'
         }
     }
 }
